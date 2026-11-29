@@ -1,7 +1,7 @@
 name: Update Servers
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +23,6 @@ jobs:
       - run: |
           git config --local user.email "bot@github.com"
           git config --local user.name "Server Bot"
-          git add sub.txt
-          git commit -m "Update sub" || exit 0
+          git add sub.txt pool.txt channels.txt
+          git commit -m "Update pool" || exit 0
           git push
