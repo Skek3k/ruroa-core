@@ -10,13 +10,28 @@ import os
 import shutil
 import subprocess
 import tempfile
-from operator import itemgetter
 from concurrent.futures import ThreadPoolExecutor
 
 GH = "".join(["https://", "raw.", "githubusercontent.com/"])
 TG = "".join(["https://", "t.", "me/s/"])
 
 GITHUB_SOURCES = [
+    GH + "itsyebekhe/PSG/main/config.txt",
+    GH + "itsyebekhe/PSG/main/subscriptions/xray/mix",
+    GH + "shupolol/Free-configs/main/output/all_configs.txt",
+    GH + "MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
+    GH + "MatinGhanbari/v2ray-configs/main/subscriptions/filtered/subs/vless.txt",
+    GH + "patterniha/Free-Configs/main/configs.txt",
+    GH + "0xRadikal/Free-v2ray-Configs/main/verified/configs.txt",
+    GH + "4n0nymou3/multi-proxy-config-fetcher/main/configs/proxy_configs_tested.txt",
+    GH + "ShatakVPN/ConfigForge/main/configs/all.txt",
+    GH + "SoliSpirit/v2ray-configs/main/all_configs.txt",
+    GH + "ebrasha/free-v2ray-public-list/main/V2Ray-Config-By-EbraSha-All-Type.txt",
+    GH + "Rayan-Config/C-Sub/main/configs/proxy.txt",
+    GH + "hamedp-71/Sub_Checker_Creator/main/final.txt",
+    GH + "Mahdi0024/ProxyCollector/master/sub/proxies.txt",
+    GH + "roosterkid/openproxylist/main/V2RAY_RAW.txt",
+    GH + "Delta-Kronecker/V2ray-Config/main/config/all_configs.txt",
     GH + "barry-far/V2ray-Config/main/Sub1.txt",
     GH + "barry-far/V2ray-Config/main/Sub2.txt",
     GH + "barry-far/V2ray-Config/main/Sub3.txt",
@@ -24,41 +39,26 @@ GITHUB_SOURCES = [
     GH + "Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     GH + "Epodonios/v2ray-configs/main/Splitted-By-Protocol/vless.txt",
     GH + "mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    GH + "mahdibland/V2RayAggregator/master/Eternity",
-    GH + "yebekhe/TVC/main/subscriptions/xray/normal/vless",
     GH + "yebekhe/TVC/main/subscriptions/xray/normal/reality",
     GH + "peasoft/NoMoreWalls/master/list.txt",
     GH + "Pawdroid/Free-servers/main/sub",
-    GH + "mfuu/v2ray/master/v2ray",
     GH + "aiboboxx/v2rayfree/main/v2",
     GH + "soroushmirzaei/telegram-configs-collector/main/protocols/vless",
     GH + "soroushmirzaei/telegram-configs-collector/main/protocols/reality",
     GH + "Leon406/SubCrawler/main/sub/share/vless",
     GH + "ALIILAPRO/v2rayNG-Config/main/sub.txt",
     GH + "ts-sf/fly/main/v2",
-    GH + "freefq/free/master/v2",
     GH + "ermaozi/get_subscribe/main/subscribe/v2ray.txt",
-    GH + "w1770946466/Auto_proxy/main/Long_term_subscription_num",
-    GH + "peasoft/NoMoreWalls/master/list_raw.txt",
     GH + "MrPooyaX/VpnsFucking/main/Shenzo.txt",
-    GH + "ZywChannel/free/main/sub"
+    GH + "ZywChannel/free/main/sub",
 ]
 
-TG_CHANNELS = [
-    TG + "vless_keys",
-    TG + "free_v2ray_configs",
-    TG + "vless_vpn_free",
-    TG + "v2rayng_org",
-    TG + "v2ray_free_conf",
-    TG + "ConfigsHUB",
-    TG + "OutlineVpnOfficial",
-    TG + "vless_reality_free",
-    TG + "reality_configs",
-    TG + "V2rayCollector",
-    TG + "FreeV2rayVPN",
-    TG + "v2ray_configs_pool",
-    TG + "proxy_kafee",
-    TG + "vless_config"
+SEED_TG_CHANNELS = [
+    "vless_keys", "free_v2ray_configs", "vless_vpn_free", "v2rayng_org",
+    "v2ray_free_conf", "ConfigsHUB", "OutlineVpnOfficial", "vless_reality_free",
+    "reality_configs", "V2rayCollector", "FreeV2rayVPN", "v2ray_configs_pool",
+    "proxy_kafee", "vless_config", "prrofile_purple", "kafing_2",
+    "outlinereleasedkey", "lockey_vpn", "nepo_v2ray", "manstervpn", "artemis_vpn_free"
 ]
 
 BAD_KEYWORDS = [
@@ -69,14 +69,15 @@ BAD_KEYWORDS = [
 
 BAD_COUNTRIES = {"RU", "BY", "CN", "IR", "KP", "SY"}
 PRIORITY_COUNTRIES = {"FI": 0, "EE": 1, "LV": 1, "LT": 1, "SE": 2, "DE": 3, "NL": 4, "PL": 5, "FR": 6, "GB": 7}
-COUNTRY_FLAGS = {
-    "FI": "🇫🇮 FI", "DE": "🇩🇪 DE", "NL": "🇳🇱 NL", "SE": "🇸🇪 SE",
-    "EE": "🇪🇪 EE", "LV": "🇱🇻 LV", "LT": "🇱🇹 LT", "PL": "🇵🇱 PL",
-    "FR": "🇫🇷 FR", "GB": "🇬🇧 UK", "US": "🇺🇸 US", "TR": "🇹🇷 TR",
-    "JP": "🇯🇵 JP", "CA": "🇨🇦 CA", "CH": "🇨🇭 CH", "AT": "🇦🇹 AT"
-}
-
 BAD_SNI_TLDS = (".ru", ".su", ".by", ".ir", ".cn", ".rkn", ".local", ".test")
+IGNORED_TG = {"s", "joinchat", "proxy", "socks", "iv", "addstickers", "share", "bot"}
+
+CHANNELS_FILE = "channels.txt"
+POOL_FILE = "pool.txt"
+SUB_FILE = "sub.txt"
+MAX_CHANNELS = 1000
+TG_BATCH_SIZE = 45
+MAX_PING_MS = 500
 
 
 def decode_if_base64(text):
@@ -84,7 +85,8 @@ def decode_if_base64(text):
     if "vless://" in clean:
         return clean
     try:
-        padded = clean + "=" * ((4 - len(clean) % 4) % 4)
+        cleaned = re.sub(r"\s+", "", clean)
+        padded = cleaned + "=" * ((4 - len(cleaned) % 4) % 4)
         decoded = base64.b64decode(padded).decode("utf-8", errors="ignore")
         if "://" in decoded:
             return decoded
@@ -93,17 +95,60 @@ def decode_if_base64(text):
     return clean
 
 
-def fetch_url_text(url):
+def fetch_url_text(url, timeout=8):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as response:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.read().decode("utf-8", errors="ignore")
     except Exception:
         return ""
 
 
+def normalize_channel(raw):
+    raw = raw.strip().lstrip("@")
+    raw = re.sub(r"^https?://t\.me/(?:s/)?", "", raw, flags=re.IGNORECASE)
+    name = raw.split("/")[0].split("?")[0].strip()
+    if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{4,31}", name) and name.lower() not in IGNORED_TG:
+        return name
+    return None
+
+
+def load_channels():
+    channels = []
+    seen = set()
+    for seed in SEED_TG_CHANNELS:
+        n = normalize_channel(seed)
+        if n and n.lower() not in seen:
+            seen.add(n.lower())
+            channels.append(n)
+    if os.path.exists(CHANNELS_FILE):
+        with open(CHANNELS_FILE, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                n = normalize_channel(line)
+                if n and n.lower() not in seen:
+                    seen.add(n.lower())
+                    channels.append(n)
+    return channels[:MAX_CHANNELS]
+
+
+def extract_channels_from_text(text):
+    found = []
+    for m in re.findall(r"(?:https?://t\.me/(?:s/)?|@)([a-zA-Z][a-zA-Z0-9_]{4,31})", text):
+        n = normalize_channel(m)
+        if n:
+            found.append(n)
+    return found
+
+
 def fetch_all_sources():
     keys = set()
+    if os.path.exists(POOL_FILE):
+        with open(POOL_FILE, "r", encoding="utf-8", errors="ignore") as f:
+            for line in decode_if_base64(f.read()).splitlines():
+                line = line.strip()
+                if line.startswith("vless://"):
+                    keys.add(line)
+
     with ThreadPoolExecutor(max_workers=20) as pool:
         for raw in pool.map(fetch_url_text, GITHUB_SOURCES):
             if not raw:
@@ -112,11 +157,40 @@ def fetch_all_sources():
                 line = line.strip()
                 if line.startswith("vless://"):
                     keys.add(line)
-        for html in pool.map(fetch_url_text, TG_CHANNELS):
-            if not html:
-                continue
-            for key in re.findall(r'vless://[^\s"<>\']+', html):
-                keys.add(key.replace("&amp;", "&").strip())
+
+    channels = load_channels()
+    seen_lower = {c.lower() for c in channels}
+
+    psg_readme = fetch_url_text(GH + "itsyebekhe/PSG/main/README.md")
+    if psg_readme:
+        for ch in extract_channels_from_text(psg_readme):
+            if ch.lower() not in seen_lower and len(channels) < MAX_CHANNELS:
+                seen_lower.add(ch.lower())
+                channels.append(ch)
+
+    if channels:
+        slot = int(time.time() // 1800)
+        start = (slot * TG_BATCH_SIZE) % len(channels)
+        batch = (channels[start:] + channels[:start])[:TG_BATCH_SIZE]
+
+        def fetch_tg(ch):
+            time.sleep(0.25)
+            return fetch_url_text(TG + ch, timeout=8)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for html in pool.map(fetch_tg, batch):
+                if not html:
+                    continue
+                for key in re.findall(r'vless://[^\s"<>\']+', html):
+                    keys.add(key.replace("&amp;", "&").strip())
+                for ch in extract_channels_from_text(html):
+                    if ch.lower() not in seen_lower and len(channels) < MAX_CHANNELS:
+                        seen_lower.add(ch.lower())
+                        channels.append(ch)
+
+    with open(CHANNELS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(channels[:MAX_CHANNELS]) + "\n")
+
     return keys
 
 
@@ -172,13 +246,13 @@ def check_tls_handshake(key):
     sni = p.get("sni") or host
     try:
         start = time.time()
-        with socket.create_connection((host, port), timeout=1.8) as raw_sock:
+        with socket.create_connection((host, port), timeout=1.5) as raw_sock:
             ctx = ssl.create_default_context()
             ctx.check_hostname = False
             ctx.verify_mode = ssl.CERT_NONE
             with ctx.wrap_socket(raw_sock, server_hostname=sni):
                 ping = int((time.time() - start) * 1000)
-                if ping > 1600:
+                if ping > 1200:
                     return None
                 return {"key": key, "parsed": parsed, "host": host, "port": port, "ping": ping}
     except Exception:
@@ -214,10 +288,7 @@ def build_xray_config(parsed, local_port):
     elif net == "splithttp":
         net = "xhttp"
 
-    user = {
-        "id": parsed["uuid"],
-        "encryption": p.get("encryption") or "none",
-    }
+    user = {"id": parsed["uuid"], "encryption": p.get("encryption") or "none"}
     flow = p.get("flow", "").strip()
     if flow and net == "tcp":
         user["flow"] = flow
@@ -247,29 +318,12 @@ def build_xray_config(parsed, local_port):
 
     return {
         "log": {"loglevel": "none"},
-        "inbounds": [
-            {
-                "listen": "127.0.0.1",
-                "port": local_port,
-                "protocol": "http",
-                "settings": {},
-            }
-        ],
-        "outbounds": [
-            {
-                "protocol": "vless",
-                "settings": {
-                    "vnext": [
-                        {
-                            "address": parsed["host"],
-                            "port": parsed["port"],
-                            "users": [user],
-                        }
-                    ]
-                },
-                "streamSettings": stream,
-            }
-        ],
+        "inbounds": [{"listen": "127.0.0.1", "port": local_port, "protocol": "http", "settings": {}}],
+        "outbounds": [{
+            "protocol": "vless",
+            "settings": {"vnext": [{"address": parsed["host"], "port": parsed["port"], "users": [user]}]},
+            "streamSettings": stream,
+        }],
     }
 
 
@@ -308,9 +362,11 @@ def verify_with_xray(xray_bin, item, port):
         test_url = "".join(["https://", "www.gstatic.com", "/generate_204"])
         req = urllib.request.Request(test_url, headers={"User-Agent": "Mozilla/5.0"})
         start = time.time()
-        with opener.open(req, timeout=4.0) as resp:
+        with opener.open(req, timeout=3.0) as resp:
             if resp.status in (200, 204):
                 real_ms = int((time.time() - start) * 1000)
+                if real_ms > MAX_PING_MS:
+                    return None
                 return {**item, "ping": real_ms}
     except Exception:
         return None
@@ -343,7 +399,7 @@ def main():
 
     tls_ok = []
     with ThreadPoolExecutor(max_workers=100) as pool:
-        for res in pool.map(check_tls_handshake, candidates[:2500]):
+        for res in pool.map(check_tls_handshake, candidates[:3000]):
             if res:
                 tls_ok.append(res)
 
@@ -362,8 +418,8 @@ def main():
     xray_bin = shutil.which("xray")
     verified = []
     if xray_bin and geo_filtered:
-        top_batch = geo_filtered[:250]
-        with ThreadPoolExecutor(max_workers=20) as pool:
+        top_batch = geo_filtered[:450]
+        with ThreadPoolExecutor(max_workers=25) as pool:
             futures = [
                 pool.submit(verify_with_xray, xray_bin, item, 21000 + idx)
                 for idx, item in enumerate(top_batch)
@@ -373,21 +429,20 @@ def main():
                 if res:
                     verified.append(res)
     else:
-        verified = geo_filtered[:70]
+        verified = [w for w in geo_filtered if w["ping"] <= MAX_PING_MS]
 
     verified.sort(key=lambda x: (x["prio"], x["ping"]))
-    best_keys = []
-    for w in verified[:70]:
-        cc = w.get("cc", "")
-        flag = COUNTRY_FLAGS.get(cc, f"🌐 {cc}" if cc else "🌐 EU/US")
+    pool_keys = []
+    for w in verified[:250]:
+        cc = w.get("cc", "") or "EU"
         base_key, *_ = w["key"].split("#", 1)
-        new_name = urllib.parse.quote(f"{flag} [REALITY] • {w['ping']}ms")
-        best_keys.append(f"{base_key}#{new_name}")
+        pool_keys.append(f"{base_key}#Tg@Ruroa_{cc}_{w['ping']}ms")
 
-    if best_keys:
-        encoded = base64.b64encode("\n".join(best_keys).encode("utf-8")).decode("utf-8")
-        with open("sub.txt", "w", encoding="utf-8") as f:
-            f.write(encoded)
+    if pool_keys:
+        with open(POOL_FILE, "w", encoding="utf-8") as f:
+            f.write(base64.b64encode("\n".join(pool_keys).encode("utf-8")).decode("utf-8"))
+        with open(SUB_FILE, "w", encoding="utf-8") as f:
+            f.write(base64.b64encode("\n".join(pool_keys[:70]).encode("utf-8")).decode("utf-8"))
 
 
 if __name__ == "__main__":
