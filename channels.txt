@@ -259,3 +259,7 @@ NamiraConfigs
 farsiproxy
 makvaslim
 FREET2CONFIG
+sodyno
+panel
+v2ray
+defuse
