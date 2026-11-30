@@ -77,7 +77,7 @@ POOL_FILE = "pool.txt"
 SUB_FILE = "sub.txt"
 MAX_CHANNELS = 1000
 TG_BATCH_SIZE = 45
-MAX_PING_MS = 500
+MAX_PING_MS = 2000
 
 
 def decode_if_base64(text):
