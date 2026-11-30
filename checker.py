@@ -69,14 +69,34 @@ BAD_KEYWORDS = [
 
 BAD_COUNTRIES = {"RU", "BY", "CN", "IR", "KP", "SY"}
 PRIORITY_COUNTRIES = {"FI": 0, "EE": 1, "LV": 1, "LT": 1, "SE": 2, "DE": 3, "NL": 4, "PL": 5, "FR": 6, "GB": 7}
+COUNTRY_FLAGS = {
+    "FI": "🇫🇮 FI", "DE": "🇩🇪 DE", "NL": "🇳🇱 NL", "SE": "🇸🇪 SE",
+    "EE": "🇪🇪 EE", "LV": "🇱🇻 LV", "LT": "🇱🇹 LT", "PL": "🇵🇱 PL",
+    "FR": "🇫🇷 FR", "GB": "🇬🇧 UK", "US": "🇺🇸 US", "TR": "🇹🇷 TR",
+    "JP": "🇯🇵 JP", "CA": "🇨🇦 CA", "CH": "🇨🇭 CH", "AT": "🇦🇹 AT"
+}
+
 BAD_SNI_TLDS = (".ru", ".su", ".by", ".ir", ".cn", ".rkn", ".local", ".test")
-IGNORED_TG = {"s", "joinchat", "proxy", "socks", "iv", "addstickers", "share", "bot"}
+IGNORED_TG = {"s", "joinchat", "proxy", "socks", "iv", "addstickers", "share", "bot", "addlist", "boost"}
+
+BAD_CHANNEL_SUBSTRINGS = (
+    "crypto", "airdrop", "casino", "binance", "bybit", "okx", "wallet",
+    "hamster", "notcoin", "blum", "poker", "slot", "1win", "admin",
+    "support", "manager", "owner", "reklam", "donate", "invest", "trade",
+    "porn", "nsfw", "feedback", "otzyv", "rabota", "vakans", "brawl",
+    "cheat", "kino", "movie", "music", "meme", "humor", "sliv"
+)
+BAD_CHANNEL_TOKENS = re.compile(
+    r"(?:^|_)(?:ton|btc|eth|usdt|bet|ads|sex|xxx|bot|chat|news|shop|store|market|sale|vip|ceo|help)(?:$|_)"
+)
 
 CHANNELS_FILE = "channels.txt"
+CHANNELS_HEADER = "# RUROA_VERIFIED_V2"
 POOL_FILE = "pool.txt"
 SUB_FILE = "sub.txt"
 MAX_CHANNELS = 1000
 TG_BATCH_SIZE = 45
+MAX_CANDIDATES_CHECK = 25
 MAX_PING_MS = 2000
 
 
@@ -104,40 +124,82 @@ def fetch_url_text(url, timeout=8):
         return ""
 
 
-def normalize_channel(raw):
+def is_clean_channel_name(raw):
     raw = raw.strip().lstrip("@")
     raw = re.sub(r"^https?://t\.me/(?:s/)?", "", raw, flags=re.IGNORECASE)
     name = raw.split("/")[0].split("?")[0].strip()
-    if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{4,31}", name) and name.lower() not in IGNORED_TG:
-        return name
-    return None
+    if not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{4,31}", name):
+        return None
+    low = name.lower()
+    if low in IGNORED_TG or low.endswith("bot"):
+        return None
+    if any(bad in low for bad in BAD_CHANNEL_SUBSTRINGS):
+        return None
+    if BAD_CHANNEL_TOKENS.search(low):
+        return None
+    return name
 
 
 def load_channels():
     channels = []
     seen = set()
-    for seed in SEED_TG_CHANNELS:
-        n = normalize_channel(seed)
-        if n and n.lower() not in seen:
-            seen.add(n.lower())
-            channels.append(n)
+
+    use_existing = False
     if os.path.exists(CHANNELS_FILE):
         with open(CHANNELS_FILE, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                n = normalize_channel(line)
+            lines = f.read().splitlines()
+        if lines and lines[0].strip() == CHANNELS_HEADER:
+            use_existing = True
+            for line in lines[1:]:
+                n = is_clean_channel_name(line)
                 if n and n.lower() not in seen:
                     seen.add(n.lower())
                     channels.append(n)
+
+    if not use_existing:
+        for seed in SEED_TG_CHANNELS:
+            n = is_clean_channel_name(seed)
+            if n and n.lower() not in seen:
+                seen.add(n.lower())
+                channels.append(n)
+
     return channels[:MAX_CHANNELS]
 
 
-def extract_channels_from_text(text):
+def extract_tme_links(text):
     found = []
-    for m in re.findall(r"(?:https?://t\.me/(?:s/)?|@)([a-zA-Z][a-zA-Z0-9_]{4,31})", text):
-        n = normalize_channel(m)
+    for m in re.findall(r"https?://t\.me/(?:s/)?([a-zA-Z][a-zA-Z0-9_]{4,31})", text):
+        n = is_clean_channel_name(m)
         if n:
             found.append(n)
     return found
+
+
+def extract_curated_list_channels(text):
+    found = []
+    for m in re.findall(r"(?:https?://t\.me/(?:s/)?|@)([a-zA-Z][a-zA-Z0-9_]{4,31})", text):
+        n = is_clean_channel_name(m)
+        if n:
+            found.append(n)
+    for line in text.splitlines():
+        n = is_clean_channel_name(line)
+        if n:
+            found.append(n)
+    return found
+
+
+def verify_channel_is_vpn(ch):
+    time.sleep(0.25)
+    html = fetch_url_text(TG + ch, timeout=8)
+    if not html or "tgme_channel_info" not in html:
+        return None
+    found_keys = [
+        k.replace("&amp;", "&").strip()
+        for k in re.findall(r'vless://[^\s"<>\']+', html)
+    ]
+    if len(found_keys) < 2:
+        return None
+    return found_keys
 
 
 def fetch_all_sources():
@@ -159,15 +221,27 @@ def fetch_all_sources():
                     keys.add(line)
 
     channels = load_channels()
-    seen_lower = {c.lower() for c in channels}
+    known_lower = {c.lower() for c in channels}
+    candidate_queue = []
+    cand_lower = set()
 
-    psg_readme = fetch_url_text(GH + "itsyebekhe/PSG/main/README.md")
-    if psg_readme:
-        for ch in extract_channels_from_text(psg_readme):
-            if ch.lower() not in seen_lower and len(channels) < MAX_CHANNELS:
-                seen_lower.add(ch.lower())
-                channels.append(ch)
+    def queue_candidate(ch):
+        low = ch.lower()
+        if low not in known_lower and low not in cand_lower:
+            cand_lower.add(low)
+            candidate_queue.append(ch)
 
+    if len(channels) < MAX_CHANNELS:
+        for curated_url in (
+            GH + "itsyebekhe/PSG/main/README.md",
+            GH + "shupolol/Free-configs/main/scripts/channels",
+        ):
+            txt = fetch_url_text(curated_url, timeout=8)
+            if txt:
+                for ch in extract_curated_list_channels(txt):
+                    queue_candidate(ch)
+
+    evicted = set()
     if channels:
         slot = int(time.time() // 1800)
         start = (slot * TG_BATCH_SIZE) % len(channels)
@@ -175,21 +249,42 @@ def fetch_all_sources():
 
         def fetch_tg(ch):
             time.sleep(0.25)
-            return fetch_url_text(TG + ch, timeout=8)
+            return ch, fetch_url_text(TG + ch, timeout=8)
 
         with ThreadPoolExecutor(max_workers=4) as pool:
-            for html in pool.map(fetch_tg, batch):
+            for ch, html in pool.map(fetch_tg, batch):
                 if not html:
                     continue
-                for key in re.findall(r'vless://[^\s"<>\']+', html):
-                    keys.add(key.replace("&amp;", "&").strip())
-                for ch in extract_channels_from_text(html):
-                    if ch.lower() not in seen_lower and len(channels) < MAX_CHANNELS:
-                        seen_lower.add(ch.lower())
-                        channels.append(ch)
+                is_valid_html = "tgme_page" in html or "<html" in html.lower()
+                is_channel = "tgme_channel_info" in html
+                found_keys = [
+                    k.replace("&amp;", "&").strip()
+                    for k in re.findall(r'vless://[^\s"<>\']+', html)
+                ]
+                if is_valid_html and (not is_channel or len(found_keys) == 0):
+                    evicted.add(ch.lower())
+                    continue
+                keys.update(found_keys)
+                for c in extract_tme_links(html):
+                    queue_candidate(c)
+
+    if evicted:
+        channels = [c for c in channels if c.lower() not in evicted]
+        known_lower = {c.lower() for c in channels}
+
+    if len(channels) < MAX_CHANNELS and candidate_queue:
+        to_check = candidate_queue[:MAX_CANDIDATES_CHECK]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for ch, verified_keys in zip(to_check, pool.map(verify_channel_is_vpn, to_check)):
+                if verified_keys and ch.lower() not in known_lower and len(channels) < MAX_CHANNELS:
+                    known_lower.add(ch.lower())
+                    channels.append(ch)
+                    keys.update(verified_keys)
 
     with open(CHANNELS_FILE, "w", encoding="utf-8") as f:
-        f.write("\n".join(channels[:MAX_CHANNELS]) + "\n")
+        f.write(CHANNELS_HEADER + "\n")
+        if channels:
+            f.write("\n".join(channels[:MAX_CHANNELS]) + "\n")
 
     return keys
 
@@ -434,9 +529,11 @@ def main():
     verified.sort(key=lambda x: (x["prio"], x["ping"]))
     pool_keys = []
     for w in verified[:250]:
-        cc = w.get("cc", "") or "EU"
+        cc = w.get("cc", "")
+        flag = COUNTRY_FLAGS.get(cc, f"🌐 {cc}" if cc else "🌐 EU/US")
         base_key, *_ = w["key"].split("#", 1)
-        pool_keys.append(f"{base_key}#Tg@Ruroa_{cc}_{w['ping']}ms")
+        new_name = urllib.parse.quote(f"{flag} [REALITY] • {w['ping']}ms")
+        pool_keys.append(f"{base_key}#{new_name}")
 
     if pool_keys:
         with open(POOL_FILE, "w", encoding="utf-8") as f:
