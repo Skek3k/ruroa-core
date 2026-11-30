@@ -398,3 +398,4 @@ father_vpn
 denmark
 Karen
 i3V2ray
+FerzNetwork
