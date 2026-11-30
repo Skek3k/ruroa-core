@@ -399,3 +399,4 @@ denmark
 Karen
 i3V2ray
 FerzNetwork
+Frog_V2ray
