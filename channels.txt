@@ -29,7 +29,6 @@ flyv2ray
 iranvipnet
 free_vip3
 father_vpn
-NamiraConfigs
 serverv2ray00
 new_proxy_channel
 bored_vpn
