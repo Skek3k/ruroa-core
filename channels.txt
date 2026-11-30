@@ -46,3 +46,4 @@ Artemis_Vpn_Free04
 tanhanet
 v2ray1_ng
 FarazV2ray
+ai_duet
