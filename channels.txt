@@ -47,3 +47,6 @@ v2ray1_ng
 FarazV2ray
 ai_duet
 Artemis_Vpn_Free04
+free4allvpn
+mtproxy22_v2ray
+shotguardvpn_free_conf
