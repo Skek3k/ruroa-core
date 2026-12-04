@@ -7,7 +7,6 @@ prrofile_purple
 kafing_2
 outlinereleasedkey
 lockey_vpn
-nepo_v2ray
 manstervpn
 artemis_vpn_free
 orange_vpns
@@ -23,8 +22,6 @@ nofiltering2
 minovpnch
 mehrosaboran
 mester_v2ray
-netfreedom0
-realvpnmaster
 flyv2ray
 iranvipnet
 free_vip3
@@ -32,7 +29,6 @@ father_vpn
 serverv2ray00
 new_proxy_channel
 bored_vpn
-AR14N24b
 Farah_VPN
 GozargahAzad
 V2cnf
@@ -41,14 +37,10 @@ SATARVPN1
 Artemis_Vpn_Free01
 Artemis_Vpn_Free05
 Artemis_Vpn_Free06
-Artemis_Vpn_Free07
-tanhanet
-v2ray1_ng
 FarazV2ray
 ai_duet
 Artemis_Vpn_Free04
 free4allvpn
 mtproxy22_v2ray
 shotguardvpn_free_conf
-jokerv2ray
 Capital_NET
