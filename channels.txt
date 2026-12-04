@@ -50,3 +50,4 @@ Artemis_Vpn_Free04
 free4allvpn
 mtproxy22_v2ray
 shotguardvpn_free_conf
+jokerv2ray
