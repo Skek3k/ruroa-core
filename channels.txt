@@ -52,3 +52,4 @@ AR14N24b
 Artemis_Vpn_Free07
 v2ray1_ng
 beshkan
+NamiraConfigs
