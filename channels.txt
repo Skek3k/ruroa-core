@@ -41,7 +41,6 @@ ai_duet
 Artemis_Vpn_Free04
 free4allvpn
 mtproxy22_v2ray
-shotguardvpn_free_conf
 Capital_NET
 nepo_v2ray
 realvpnmaster
