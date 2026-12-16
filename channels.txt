@@ -30,7 +30,6 @@ bored_vpn
 Farah_VPN
 V2cnf
 V2ray_Collector
-SATARVPN1
 Artemis_Vpn_Free01
 Artemis_Vpn_Free05
 Artemis_Vpn_Free06
