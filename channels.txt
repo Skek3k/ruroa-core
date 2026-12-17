@@ -49,5 +49,4 @@ Artemis_Vpn_Free07
 v2ray1_ng
 beshkan
 proxy48
-GozargahAzad
 vpn_315
