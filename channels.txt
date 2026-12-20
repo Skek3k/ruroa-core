@@ -51,4 +51,3 @@ beshkan
 proxy48
 vpn_315
 GozargahAzad
-ConfigWireguard
