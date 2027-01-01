@@ -2,7 +2,6 @@
 vless_vpn_free
 v2ray_free_conf
 prrofile_purple
-kafing_2
 outlinereleasedkey
 lockey_vpn
 manstervpn
