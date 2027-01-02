@@ -50,4 +50,7 @@ proxy48
 vpn_315
 GozargahAzad
 SATARVPN1
-Proxymelimon
+netmellianti
+privatevpns
+jiedianf
+kesslervpn
