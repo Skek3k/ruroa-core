@@ -19,7 +19,6 @@ nofiltering2
 minovpnch
 mehrosaboran
 mester_v2ray
-flyv2ray
 iranvipnet
 free_vip3
 father_vpn
